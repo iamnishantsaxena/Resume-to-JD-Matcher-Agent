@@ -28,11 +28,12 @@ JD-Match AI automates the resume screening and job matching process using AI age
 Resume_Agent/
 ├── ResumeAgent/
 │   ├── agent.py
-│   ├── dtypes_common.py
+│   ├── schema.py
+│   ├── utils.py
 │   └── sub/
 │       ├── agent.py
 │       ├── prompts.py
-│       └── document_extractor.py
+│       └── document_extractor_tool.py
 ├── INSTALLATION.md
 ├── requirements.txt
 └── README.md
@@ -51,7 +52,7 @@ print(result)
 Extract text from a resume:
 
 ```python
-from ResumeAgent.sub.document_extractor import DocumentExtractorTool
+from ResumeAgent.sub.document_extractor_tool import DocumentExtractorTool
 from ResumeAgent.agent import agent
 
 extractor = DocumentExtractorTool()
@@ -80,7 +81,7 @@ Change model settings in `ResumeAgent/sub/agent.py`.
 - Email: nishantsaxena@example.com
 - GitHub: https://github.com/iamnishantsaxena/JD-Match-AI
 
-Last Updated: March 12, 2026
+Last Updated: August 5, 2026
 Version: 1.0.0
 Python: 3.8+
 Status: Active Development

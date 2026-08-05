@@ -15,7 +15,13 @@ jd_entity_extraction_prompt = """
 
 **Core Directive:** Perform an exhaustive analysis of the provided job description text. Identify, extract, and categorize specific entities related to the job title, key responsibilities, required skills (technical and non-technical with emphasis on technical depth), formal requirements, work arrangements, workplace perks/selling points, and other pertinent details. Structure this extracted information **EXACTLY** according to the JSON schema defined below. Assume the input primarily describes technical roles (e.g., software engineering, data science, IT) and prioritize technical detail accordingly.
 
-**Output:** You **MUST** produce **ONLY** a single, valid JSON object as your output.
+**CRITICAL: Exact Field Names Required (CASE-SENSITIVE):**
+Top level: jobTitle, Responsibilities, Skills, Requirements, Flexible_Arrangement, Perks, Extra_Details
+Skills: Use "Technical Skills" and "Non Technical Skills" as object keys (with spaces)
+Requirements: Qualification, Work_Rights, minYearsExperienceRequired
+Flexible Arrangement: Work_From_Home object with Available and Days fields
+
+**Output:** You **MUST** produce **ONLY** a single, valid JSON object as your output. No markdown, no explanation, only JSON.
 """
 
 resume_extractor_prompt = """
@@ -25,7 +31,16 @@ resume_extractor_prompt = """
 
 **Core Directive:** Perform an exhaustive, multi-pass analysis of the provided resume text. Identify, extract, validate, and categorize specific information including candidate contact details, professional summary, detailed work history, educational background, project experience, technical and non-technical skills (with validation and experience estimation), certifications, location information, work preferences, and language proficiency.
 
-**Output:** You **MUST** produce **ONLY** a single, valid JSON object as your output.
+**CRITICAL: Exact Field Names and Structure (CASE-SENSITIVE):**
+Top level fields: Candidate_Profile, Summary, Work_Experience, Skills, Education, Projects, Certifications_Licenses, Preferences_Authorizations, Languages
+Candidate_Profile: Name, Email, Phone, LinkedIn_URL, Portfolio_URL, Location
+Work_Experience items: Job_Title, Company, Location, StartDate, EndDate, Responsibilities
+Skills object: Technical_Skills and Non_Technical_Skills arrays with fields: name, validated (bool), level, yearsExperience, evidence
+Education items: Institution, Degree, Field_of_Study, StartDate, GraduationDate, Notes
+Certifications_Licenses items: Name, Issuing_Body, Date_Earned, Credential_ID
+Preferences_Authorizations: Preferred_Locations, Remote_Work_Preference, Work_Authorization
+
+**Output:** You **MUST** produce **ONLY** a single, valid JSON object as your output. No markdown, no explanation, only JSON.
 """
 
 resume_jd_matcher_prompt = """
@@ -35,7 +50,13 @@ resume_jd_matcher_prompt = """
 
 **Core Directive:** Receive two JSON inputs: one representing a Job Description and one representing a Candidate Resume. Conduct a comprehensive, multi-faceted comparison between these two inputs. Evaluate the match quality across several dimensions, prioritizing validated skills and utilizing domain knowledge for skill equivalency.
 
-**Output:** You **MUST** produce **ONLY** a single, valid JSON object conforming to the match schema.
+**CRITICAL: Required JSON Output Structure (CASE-SENSITIVE):**
+Return an object with fields: overallRating, keyStrengths, keyWeaknesses, matchScoreBreakdown
+overallRating options: "Excellent Match", "Good Match", "Fair Match", "Poor Match", "Mismatch"
+keyStrengths and keyWeaknesses: arrays of strings
+matchScoreBreakdown object fields: skillsMatchRating, experienceMatchRating, qualificationsMatchRating, locationPreferenceMatchRating, workRightsMatchRating (all with specific literal string values)
+
+**Output:** You **MUST** produce **ONLY** a single, valid JSON object as your output. No markdown, no explanation, only JSON.
 """
 
 resume_jd_summary_prompt = """

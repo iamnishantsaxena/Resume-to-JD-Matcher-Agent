@@ -10,7 +10,6 @@ import os
 import docx
 import PyPDF2
 
-
 class DocumentExtractorTool:
     """Extracts and classifies text from various document formats."""
     
@@ -26,10 +25,6 @@ class DocumentExtractorTool:
         "nice to have", "benefits", "perks"
     }
     
-    def __init__(self):
-        self.name = "document_extractor"
-        self.description = "Extracts and classifies text from resume and job description files (PDF, DOCX, TXT)"
-
     def __call__(self, file_path: str) -> str:
         """Extracts text from a document file."""
         try:

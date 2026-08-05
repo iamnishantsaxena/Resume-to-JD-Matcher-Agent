@@ -160,17 +160,17 @@ You should see success messages. If not, check the troubleshooting section below
 
 **Slow API responses or timeout errors**
 - Check internet connection
-- Use `gemini-2.0-flash-exp` (faster model)
+- Use `gemini-2.5-flash` (faster model)
 - Try again (temporary API issues)
 
 **ImportError: cannot import name 'CandidateResume'**
-- Check import path - module is in `dtypes_common`, not sub-package
+- Check import path - module is `schema`, not sub-package
   ```python
   # Correct
-  from ResumeAgent.dtypes_common import CandidateResume, JobDescription
+  from ResumeAgent.schema import CandidateResume, JobDescription
   
   # Incorrect
-  from ResumeAgent.sub.dtypes_common import CandidateResume
+  from ResumeAgent.sub.schema import CandidateResume
   ```
 
 ## Quick Commands
