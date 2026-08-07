@@ -26,14 +26,13 @@ JD-Match AI automates the resume screening and job matching process using AI age
 
 ```
 Resume_Agent/
-├── ResumeAgent/
+├── agent.py
+├── schema.py
+├── utils.py
+├── sub/
 │   ├── agent.py
-│   ├── schema.py
-│   ├── utils.py
-│   └── sub/
-│       ├── agent.py
-│       ├── prompts.py
-│       └── document_extractor_tool.py
+│   ├── prompts.py
+│   └── document_extractor_tool.py
 ├── INSTALLATION.md
 ├── requirements.txt
 └── README.md
@@ -41,10 +40,10 @@ Resume_Agent/
 
 ## Usage
 
-Basic example:
+Basic example (run from the repo root):
 
 ```python
-from ResumeAgent.agent import agent
+from agent import agent
 result = agent.run(input="Extract and match the provided resume with the job description")
 print(result)
 ```
@@ -52,8 +51,8 @@ print(result)
 Extract text from a resume:
 
 ```python
-from ResumeAgent.sub.document_extractor_tool import DocumentExtractorTool
-from ResumeAgent.agent import agent
+from sub.document_extractor_tool import DocumentExtractorTool
+from agent import agent
 
 extractor = DocumentExtractorTool()
 text = extractor.extract_text("path/to/resume.pdf")
@@ -74,7 +73,7 @@ GOOGLE_API_KEY=your_actual_api_key_here
 GOOGLE_GENAI_USE_VERTEXAI=FALSE
 ```
 
-Change model settings in `ResumeAgent/sub/agent.py`.
+Change model settings in `sub/agent.py`.
 
 ## Support
 

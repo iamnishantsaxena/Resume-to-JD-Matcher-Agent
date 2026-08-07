@@ -105,7 +105,7 @@ python
 
 Then in Python:
 ```python
-from ResumeAgent.agent import agent
+from agent import agent
 print('Agent imported successfully!')
 print('Agent name:', agent.name)
 print('Agent model:', agent.model)
@@ -167,10 +167,10 @@ You should see success messages. If not, check the troubleshooting section below
 - Check import path - module is `schema`, not sub-package
   ```python
   # Correct
-  from ResumeAgent.schema import CandidateResume, JobDescription
+  from schema import CandidateResume, JobDescription
   
   # Incorrect
-  from ResumeAgent.sub.schema import CandidateResume
+  from sub.schema import CandidateResume
   ```
 
 ## Quick Commands
@@ -181,11 +181,11 @@ source env/bin/activate  # macOS/Linux
 env\Scripts\activate     # Windows
 
 # Test setup
-python -c "from ResumeAgent.agent import agent; print('OK')"
+python -c "from agent import agent; print('OK')"
 
 # Run Python interactive
 python
-# >>> from ResumeAgent.agent import agent
+# >>> from agent import agent
 # >>> result = agent.run(input="...")
 
 # Deactivate environment

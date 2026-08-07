@@ -4,15 +4,17 @@ Python multi-agent system on Google ADK + Gemini. Extracts structured data from 
 
 ## Architecture
 
-- [ResumeAgent/agent.py](ResumeAgent/agent.py) — `root_agent` (`gemini-2.5-pro`), the orchestrator. Wires the three sub-agents in as `AgentTool`s and exposes `agent = root_agent`.
-- [ResumeAgent/sub/agent.py](ResumeAgent/sub/agent.py) — the three worker agents (all `gemini-2.5-flash`):
+Modules live at the repo root (no top-level package wrapper) — run everything from the repo root so `sub`, `schema`, and `utils` resolve as top-level imports.
+
+- [agent.py](agent.py) — `root_agent` (`gemini-2.5-pro`), the orchestrator. Wires the three sub-agents in as `AgentTool`s and exposes `agent = root_agent`.
+- [sub/agent.py](sub/agent.py) — the three worker agents (all `gemini-2.5-flash`):
   - `jd_extractor_agent` → `JobDescription`
   - `resume_extractor_agent` → `CandidateResume` (uses `DocumentExtractorTool`)
   - `resume_jd_matcher_agent` → `MatchSummaryData`
-- [ResumeAgent/sub/prompts.py](ResumeAgent/sub/prompts.py) — system prompts. Deliberately rigid: "JSON only, exact field names, case-sensitive."
-- [ResumeAgent/sub/document_extractor_tool.py](ResumeAgent/sub/document_extractor_tool.py) — `DocumentExtractorTool`: extracts text from PDF/DOCX/TXT/MD, plus a simple keyword-count classifier (resume vs. JD vs. unknown).
-- [ResumeAgent/schema.py](ResumeAgent/schema.py) — all Pydantic models (`JobDescription`, `CandidateResume`, `MatchResult` and the nested detailed-comparison models). Has a runnable `__main__` self-test.
-- [ResumeAgent/utils.py](ResumeAgent/utils.py) — `parse_and_validate` (LLM JSON string → validated Pydantic instance) and JSON-schema helpers.
+- [sub/prompts.py](sub/prompts.py) — system prompts. Deliberately rigid: "JSON only, exact field names, case-sensitive."
+- [sub/document_extractor_tool.py](sub/document_extractor_tool.py) — `DocumentExtractorTool`: extracts text from PDF/DOCX/TXT/MD, plus a simple keyword-count classifier (resume vs. JD vs. unknown).
+- [schema.py](schema.py) — all Pydantic models (`JobDescription`, `CandidateResume`, `MatchResult` and the nested detailed-comparison models). Has a runnable `__main__` self-test.
+- [utils.py](utils.py) — `parse_and_validate` (LLM JSON string → validated Pydantic instance) and JSON-schema helpers.
 
 `DocumentExtractorTool` is passed to ADK as a bare callable instance, not a `BaseTool` subclass — ADK auto-wraps it in `FunctionTool`, which derives the tool's name/description from the class name and docstrings, not from any attributes on the instance.
 
@@ -24,9 +26,13 @@ Python multi-agent system on Google ADK + Gemini. Extracts structured data from 
   ```bash
   source .venv/bin/activate
   export GOOGLE_GENAI_USE_VERTEXAI=FALSE GOOGLE_API_KEY=dummy
-  python3 -c "from ResumeAgent.agent import agent; print(agent.name, agent.model)"
+  python3 -c "from agent import agent; print(agent.name, agent.model)"
   ```
 - `ignore/` is a local, gitignored scratch folder (interview-prep style notes: ARCHITECTURE.md, CODE_WALKTHROUGH.md, etc.). Not tracked, not verified against current code — treat as possibly stale if ever consulted.
+
+## Recent work (2026-08-07)
+
+Flattened the package: `ResumeAgent/` (the nested package dir) was removed and its contents — `agent.py`, `schema.py`, `utils.py`, `sub/` — moved up to the repo root. The repo folder (`Resume_Agent`) was the only package wrapper needed; the inner `ResumeAgent/` was redundant nesting. All `from ResumeAgent.X import ...` imports in `agent.py` and `sub/agent.py` became bare `from X import ...`; `ResumeAgent/__init__.py` was dropped (root isn't imported as a package — scripts run with the repo root on `sys.path` via `python3 -c` or an interactive shell started there). `sub/__init__.py` (`from . import agent`) is unchanged. README/INSTALLATION import examples and the project-structure tree were updated to match. Verified via the import/wiring smoke test and `schema.py`'s self-test.
 
 ## Recent work (2026-08-05)
 

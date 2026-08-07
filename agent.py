@@ -15,14 +15,14 @@ from typing import Optional, Union
 from google.adk.agents import Agent
 from google.adk.tools.agent_tool import AgentTool
 
-from ResumeAgent.sub.agent import (
+from sub.agent import (
     jd_extractor_agent,
     resume_extractor_agent,
     resume_jd_matcher_agent
 )
-from ResumeAgent.sub.prompts import root_agent_prompt
-from ResumeAgent.schema import JobDescription, CandidateResume, MatchSummaryData
-from ResumeAgent.utils import parse_and_validate
+from sub.prompts import root_agent_prompt
+from schema import JobDescription, CandidateResume, MatchSummaryData
+from utils import parse_and_validate
 
 logger = logging.getLogger(__name__)
 

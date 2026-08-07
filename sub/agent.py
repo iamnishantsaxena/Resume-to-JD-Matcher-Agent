@@ -10,8 +10,8 @@ from .prompts import (
     resume_jd_matcher_prompt,
 )
 from .document_extractor_tool import DocumentExtractorTool
-from ResumeAgent.schema import JobDescription, CandidateResume, MatchSummaryData
-from ResumeAgent.utils import get_model_json_schema
+from schema import JobDescription, CandidateResume, MatchSummaryData
+from utils import get_model_json_schema
 
 logger = logging.getLogger(__name__)
 
