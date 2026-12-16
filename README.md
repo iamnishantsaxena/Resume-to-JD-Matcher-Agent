@@ -1,36 +1,33 @@
 # JD-Match AI – Resume & Job Description Matching System
-A Python multi-agent system for extracting and matching resumes with job descriptions.
+A Python multi-agent system (Google ADK + Gemini) that matches resumes to job descriptions, for **job seekers** and **hiring managers**.
 
-## Overview
+## What it does
 
-JD-Match AI automates the resume screening and job matching process using AI agents. It extracts structured data from resumes against job descriptions and compares to see if candidate fit.
+**Job seeker** — give it your resume and a JD:
+- Match rating, strengths and gaps
+- JD keywords you have evidence for but don't state
+- Rewrites of your existing bullets aimed at the role (it never invents experience)
+- Honest gaps, each with a way to address it
+- Likely interview questions, plus a cover letter grounded only in your resume
 
-## Key Features
+**Hiring manager** — give it a JD and a folder of resumes:
+- Ranks the resumes by a deterministic 0–100 score (`scoring.py`), which is stable across runs
+- Adds the LLM's rating, strengths, missing must-haves and gap-targeted interview questions per candidate
+- Blind by default: names and contact details are removed before matching
 
-- Multi-agent extraction and matching
-- Supports PDF, DOCX, TXT, Markdown
-- Uses Google Gemini models
-- Produces structured data via Pydantic
-- Configurable prompts and models
-
-## Tech Stack
-
-- Python 3.8+
-- Google Agent Development Kit (ADK)
-- Google Gemini
-- Pydantic v2
-- PyPDF2
-- python-docx
+Supports PDF, DOCX, TXT and Markdown. Every agent's output is validated against Pydantic models (`schema.py`) via ADK `output_schema`.
 
 ## Project Structure
 
 ```
 Resume_Agent/
-├── agent.py
-├── schema.py
-├── utils.py
+├── agent.py            # root_agent orchestrator (both modes)
+├── jd_match/           # one-line entry point for `adk web` / `adk run`
+├── rank.py             # hiring-manager batch CLI → CSV shortlist
+├── scoring.py          # deterministic match score
+├── schema.py           # Pydantic models
 ├── sub/
-│   ├── agent.py
+│   ├── agent.py        # extractor, matcher and tailoring agents
 │   ├── prompts.py
 │   └── document_extractor_tool.py
 ├── INSTALLATION.md
@@ -40,47 +37,37 @@ Resume_Agent/
 
 ## Usage
 
-Basic example (run from the repo root):
-
-```python
-from agent import agent
-result = agent.run(input="Extract and match the provided resume with the job description")
-print(result)
-```
-
-Extract text from a resume:
-
-```python
-from sub.document_extractor_tool import DocumentExtractorTool
-from agent import agent
-
-extractor = DocumentExtractorTool()
-text = extractor.extract_text("path/to/resume.pdf")
-result = agent.run(input=f"Extract candidate information: {text}")
-```
-
-## Data Models
-
-Resume data includes profile, work experience, education, skills, and projects.
-Job description data includes title, responsibilities, skills, requirements, and perks.
-
-## Configuration
-
-Create `.env`:
+Create `.env` in the repo root:
 
 ```bash
 GOOGLE_API_KEY=your_actual_api_key_here
 GOOGLE_GENAI_USE_VERTEXAI=FALSE
 ```
 
-Change model settings in `sub/agent.py`.
+**Chat UI (both modes)**, run from the repo root:
+
+```bash
+adk web          # open the URL it prints, choose "jd_match", upload a resume + JD
+adk run jd_match # same agent, in the terminal
+```
+
+Say what you want: "tailor my resume for this role" (job seeker) or "rank these candidates" (hiring manager).
+
+**Batch ranking (hiring manager):**
+
+```bash
+python3 rank.py job.pdf resumes/ -o shortlist.csv            # blind (default)
+python3 rank.py job.pdf resumes/ -o shortlist.csv --no-blind # keep names
+```
+
+**Self-checks (no API key needed):**
+
+```bash
+python3 schema.py && python3 scoring.py
+```
+
+Model IDs are set in `sub/agent.py` (workers) and `agent.py` (root).
 
 ## Support
 
-- Email: nishantsaxena@example.com
 - GitHub: https://github.com/iamnishantsaxena/JD-Match-AI
-
-Last Updated: August 5, 2026
-Version: 1.0.0
-Python: 3.8+
-Status: Active Development

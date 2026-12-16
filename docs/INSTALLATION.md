@@ -183,10 +183,9 @@ env\Scripts\activate     # Windows
 # Test setup
 python -c "from agent import agent; print('OK')"
 
-# Run Python interactive
-python
-# >>> from agent import agent
-# >>> result = agent.run(input="...")
+# Run it (from the repo root)
+adk web                              # chat UI, choose "jd_match"
+python rank.py job.pdf resumes/      # batch-rank resumes -> shortlist.csv
 
 # Deactivate environment
 deactivate

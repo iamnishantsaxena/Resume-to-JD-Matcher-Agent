@@ -4,25 +4,28 @@ Python multi-agent system on Google ADK + Gemini. Extracts structured data from 
 
 ## Architecture
 
-Modules live at the repo root (no top-level package wrapper) — run everything from the repo root so `sub`, `schema`, and `utils` resolve as top-level imports.
+Modules live at the repo root (no top-level package wrapper) — run everything from the repo root so `sub`, `schema`, `scoring` resolve as top-level imports.
 
-- [agent.py](agent.py) — `root_agent` (`gemini-2.5-pro`), the orchestrator. Wires the three sub-agents in as `AgentTool`s and exposes `agent = root_agent`.
-- [sub/agent.py](sub/agent.py) — the three worker agents (all `gemini-2.5-flash`):
+- [agent.py](agent.py) — `root_agent` (orchestrator). Tools: `extract_document_text` (plain function wrapping `DocumentExtractorTool`) + the four sub-agents as `AgentTool`s. Prompt has two modes: job seeker (match + tailor) and hiring manager (blind match per resume, ranked table).
+- [jd_match/__init__.py](jd_match/__init__.py) — one-line shim re-exporting `root_agent`, because `adk web` only lists *folders* as apps. `adk web` / `adk run jd_match` from the repo root.
+- [sub/agent.py](sub/agent.py) — worker agents, each with ADK `output_schema` (ADK validates their JSON):
   - `jd_extractor_agent` → `JobDescription`
-  - `resume_extractor_agent` → `CandidateResume` (uses `DocumentExtractorTool`)
-  - `resume_jd_matcher_agent` → `MatchSummaryData`
-- [sub/prompts.py](sub/prompts.py) — system prompts. Deliberately rigid: "JSON only, exact field names, case-sensitive."
-- [sub/document_extractor_tool.py](sub/document_extractor_tool.py) — `DocumentExtractorTool`: extracts text from PDF/DOCX/TXT/MD, plus a simple keyword-count classifier (resume vs. JD vs. unknown).
-- [schema.py](schema.py) — all Pydantic models (`JobDescription`, `CandidateResume`, `MatchResult` and the nested detailed-comparison models). Has a runnable `__main__` self-test.
-- [utils.py](utils.py) — `parse_and_validate` (LLM JSON string → validated Pydantic instance) and JSON-schema helpers.
+  - `resume_extractor_agent` → `CandidateResume`
+  - `resume_jd_matcher_agent` → `MatchResult` (full detailed comparison + `interviewQuestions`)
+  - `tailoring_agent` → `TailoringAdvice` (job seeker: keywords, grounded bullet rewrites, gaps, cover letter)
+- [sub/prompts.py](sub/prompts.py) — system prompts. Field names are NOT listed in prompts any more; `output_schema` carries the structure.
+- [sub/document_extractor_tool.py](sub/document_extractor_tool.py) — text extraction from PDF/DOCX/TXT/MD + keyword classifier.
+- [schema.py](schema.py) — all Pydantic models. `_Base` sets `populate_by_name=True` so both alias (`"Candidate Profile"`) and field-name (`Candidate_Profile`, what ADK's `model_dump` emits) spellings validate. `EXAMPLE_JD`/`EXAMPLE_CV` fixtures at module level; `__main__` self-test.
+- [scoring.py](scoring.py) — deterministic 0-100 score (must-have 60 / nice-to-have 15 / experience 25; unvalidated skill = half credit; overlapping roles merged). `__main__` assert self-check.
+- [rank.py](rank.py) — hiring-manager batch CLI: JD + folder of resumes → CSV sorted by score. Runs each sub-agent via `InMemoryRunner`. Blind by default (`--no-blind` to keep names).
 
-`DocumentExtractorTool` is passed to ADK as a bare callable instance, not a `BaseTool` subclass — ADK auto-wraps it in `FunctionTool`, which derives the tool's name/description from the class name and docstrings, not from any attributes on the instance.
+ADK constraints that shaped this: an agent with `output_schema` may not have `tools` (so document text extraction happens in the root agent / rank.py, not the resume extractor), and Gemini response schemas can't express free-form dicts (`additionalProperties`), so `JobDescription.Extra_Details` is `List[str]` of `"Key: value"`.
 
 ## Environment
 
-- Local venv at `.venv` (Python 3.12). **pip is not installed inside it** — use `uv` instead: `uv pip install --python .venv/bin/python3 <pkg>`.
+- Local venv at `.venv` (Python 3.12, gitignored). **pip is not installed inside it** — use `uv`: `uv pip install --python .venv/bin/python3 <pkg>`. If `.venv` is missing, recreate: `uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python3 -r requirements.txt`.
 - Needs a `.env` with `GOOGLE_API_KEY` and `GOOGLE_GENAI_USE_VERTEXAI=FALSE` to actually call Gemini.
-- Import/wiring smoke test (no API key needed, just import-time validation):
+- Offline checks (no API key): `python3 schema.py && python3 scoring.py`, plus the import/wiring smoke test:
   ```bash
   source .venv/bin/activate
   export GOOGLE_GENAI_USE_VERTEXAI=FALSE GOOGLE_API_KEY=dummy
